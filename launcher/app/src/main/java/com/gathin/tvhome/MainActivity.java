@@ -630,8 +630,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (lunar) lunarDate.setVisibility(View.VISIBLE);
         greetingName = cfg.greetingName;
         if (cfg.dateBelowClock) moveDateBelowClock();
+        boolean compactButtons = getResources().getBoolean(R.bool.compact_top_buttons);
         if (cfg.dateBelowClock && cfg.iconOnlyButtons && !cfg.topMenu
-                && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
+                && !compactButtons && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
             alignDateBelowIconsWithClock();
         }
         if (shamsi) {
@@ -934,6 +935,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             makeIconOnly((TextView) btnSettings);
         }
         if (cfg.iconOnlyInputs) makeIconOnly((TextView) btnInputs);
+        if (compactButtons && !cfg.topMenu) compactTopButtons();
         iconOnlyVpn = vpnPill && cfg.iconOnlyVpn;
         if (iconOnlyVpn) {
             vpnPlainBackground = btnVpn.getBackground().getConstantState();
@@ -2651,6 +2653,28 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         buttons.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> align.run());
     }
 
+    private static final float COMPACT_TOP_BUTTON_SCALE = 0.78f;
+
+    private void compactTopButtons() {
+        LinearLayout buttons = findViewById(R.id.topButtons);
+        RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams) buttons.getLayoutParams();
+        lp.removeRule(RelativeLayout.ALIGN_BOTTOM);
+        lp.removeRule(RelativeLayout.ALIGN_TOP);
+        lp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+        lp.topMargin = 0;
+        lp.bottomMargin = 0;
+        // The parent is inset 56dp; this leaves the controls 8dp from the screen edge.
+        lp.setMarginEnd(-Math.round(48 * density));
+        buttons.setLayoutParams(lp);
+        buttons.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r <= l || b <= t) return;
+            buttons.setPivotX(buttons.getWidth());
+            buttons.setPivotY(0f);
+            buttons.setScaleX(COMPACT_TOP_BUTTON_SCALE);
+            buttons.setScaleY(COMPACT_TOP_BUTTON_SCALE);
+        });
+    }
+
     /** The first top-bar button after Inputs that is shown, in bar order (top_bar_apps, the network pill, ...); Settings is always there. */
     private View firstTopButton() {
         ViewGroup bar = findViewById(R.id.topButtons);
@@ -3107,29 +3131,36 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         int buttonsBottom = at[1] - origin[1] + buttons.getHeight();
         boolean rtl = getResources().getBoolean(R.bool.rtl_menu_bar);
         int edge = Math.round(56 * density);
-        int leftSlot = left - gap - width;
-        int rightSlot = right + gap;
-        boolean leftFits = leftSlot >= (rtl ? buttonsRight + gap : edge);
-        boolean rightFits = rightSlot + width <= (rtl ? root.getWidth() - edge : buttonsLeft - gap);
+        int leftBoundary = rtl ? buttonsRight + gap : edge;
+        int rightBoundary = rtl ? root.getWidth() - edge : buttonsLeft - gap;
+        float leftScale = HomeWidgetPlacement.scaleToFit(width, left - gap - leftBoundary);
+        float rightScale = HomeWidgetPlacement.scaleToFit(width, rightBoundary - right - gap);
+        boolean onLeft = rtl;
+        float widgetScale = onLeft ? leftScale : rightScale;
+        if (widgetScale == 0f) {
+            onLeft = !onLeft;
+            widgetScale = onLeft ? leftScale : rightScale;
+        }
         int x;
         int y;
-        if (rtl ? leftFits : rightFits) {
-            x = rtl ? leftSlot : rightSlot;
-            y = greetingTop;
-        } else if (rtl ? rightFits : leftFits) {
-            x = rtl ? rightSlot : leftSlot;
+        if (widgetScale > 0f) {
+            int scaledWidth = Math.round(width * widgetScale);
+            x = onLeft ? left - gap - scaledWidth : right + gap;
             y = greetingTop;
         } else {
+            widgetScale = 1f;
             int fallback = rtl ? left - gap - width : right + gap;
             x = Math.max(edge, Math.min(fallback, root.getWidth() - edge - width));
             y = Math.max(headerBottom, buttonsBottom) + Math.round(12 * density);
         }
-        homeWidget.setTranslationX(x - homeWidget.getLeft());
-        homeWidget.setTranslationY(y - homeWidget.getTop());
+        homeWidget.setScaleX(widgetScale);
+        homeWidget.setScaleY(widgetScale);
+        homeWidget.setTranslationX(x - homeWidget.getLeft() - (1f - widgetScale) * width / 2f);
+        homeWidget.setTranslationY(y - homeWidget.getTop() - (1f - widgetScale) * height / 2f);
 
         int raceX = rtl ? root.getWidth() - edge - racePanel.getWidth() : edge;
         racePanel.setTranslationX(raceX - racePanel.getLeft());
-        racePanel.setTranslationY(Math.max(headerBottom, y + height) + Math.round(16 * density)
+        racePanel.setTranslationY(Math.max(headerBottom, y + Math.round(height * widgetScale)) + Math.round(16 * density)
                 - racePanel.getTop());
     }
 

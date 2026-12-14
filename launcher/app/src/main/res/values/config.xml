@@ -291,7 +291,9 @@
     <bool name="lunar_date">false</bool>
     <!-- The date (with the Shamsi and lunar lines) on its own line under the clock instead of beside it, for a top bar
          whose pills leave the date too little room. Can also be set with "date_below_clock" in a theme. -->
-    <bool name="date_below_clock">false</bool>
+    <bool name="date_below_clock">true</bool>
+    <!-- Smaller Inputs, Wi-Fi and Settings pills in the upper-right, leaving the header more room for the widget. -->
+    <bool name="compact_top_buttons">true</bool>
     <!-- The language the launcher shows itself in, as a language tag ("vi", "pt-BR", "ar-EG-u-nu-latn"
          for Arabic with Western digits), instead of the TV's. For firmware
          that has no menu entry for the owner's language although the launcher is translated into it (a China-market
@@ -502,7 +504,7 @@
          "io.github.sumyabazar1.weather/.ForecastWidget". Empty: no widget and nothing runs. The launcher binds it
          once, which needs the shell command "appwidget grantbind" for com.gathin.tvhome and a TV with widget support.
          Can also be set with "home_widget" in a theme. -->
-    <string name="home_widget" translatable="false"></string>
+    <string name="home_widget" translatable="false">io.github.sumyabazar1.weather/.ForecastWidget</string>
 
     <!-- Time-of-day backdrop behind everything: a dark gradient that follows the clock, with a warm
          horizon glow around sunrise and sunset. 0 keeps the plain background (the default); 1 to 100
