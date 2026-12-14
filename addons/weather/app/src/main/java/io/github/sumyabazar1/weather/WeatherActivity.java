@@ -80,7 +80,10 @@ public final class WeatherActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        if (place.contains("name")) refresh();
+        if (place.contains("name")) {
+            refresh();
+            ForecastWidget.refreshAll(this);
+        }
     }
 
     @Override
