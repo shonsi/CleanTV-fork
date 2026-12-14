@@ -2663,8 +2663,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         lp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
         lp.topMargin = 0;
         lp.bottomMargin = 0;
-        // The parent is inset 56dp; this leaves the controls 8dp from the screen edge.
-        lp.setMarginEnd(-Math.round(48 * density));
         buttons.setLayoutParams(lp);
         buttons.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r <= l || b <= t) return;
