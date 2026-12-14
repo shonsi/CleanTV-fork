@@ -9,6 +9,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.widget.RemoteViews;
 
+import org.json.JSONException;
+
+import java.io.IOException;
 import java.time.format.TextStyle;
 import java.util.Locale;
 
@@ -51,25 +54,30 @@ public final class ForecastWidget extends AppWidgetProvider {
 
         SharedPreferences place = context.getSharedPreferences(WeatherActivity.PREFS, Context.MODE_PRIVATE);
         if (!place.contains("name")) {
-            views.setTextViewText(R.id.widgetPlace, context.getString(R.string.widget_pick));
+            views.setTextViewText(R.id.widgetPlace, context.getString(R.string.pick_first));
             return views;
         }
         Forecast.Report report;
         try {
             report = Forecast.fetch(Double.longBitsToDouble(place.getLong("lat", 0)),
-                    Double.longBitsToDouble(place.getLong("lon", 0)), DAYS, false);
-        } catch (Exception e) {
-            views.setTextViewText(R.id.widgetPlace, context.getString(R.string.widget_offline));
+                    Double.longBitsToDouble(place.getLong("lon", 0)), DAYS);
+        } catch (IOException | JSONException e) {
+            views.setTextViewText(R.id.widgetPlace, context.getString(R.string.offline));
             return views;
         }
+        boolean fahrenheit = context.getSharedPreferences("options", Context.MODE_PRIVATE)
+                .getBoolean("fahrenheit", "f".equalsIgnoreCase(context.getString(R.string.temperature_unit).trim()));
         views.setTextViewText(R.id.widgetPlace,
-                context.getString(R.string.widget_place, place.getString("name", ""), report.tempC));
+                context.getString(R.string.setting_value, place.getString("name", ""),
+                        context.getString(fahrenheit ? R.string.other_unit_f : R.string.other_unit_c,
+                                Forecast.degrees(report.tempC, fahrenheit))));
         for (Forecast.Day d : report.days) {
             RemoteViews day = new RemoteViews(context.getPackageName(), R.layout.widget_day);
             day.setTextViewText(R.id.widgetDayName,
                     d.date.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.getDefault()));
             day.setTextViewText(R.id.widgetDaySky, Forecast.glyph(d.code));
-            day.setTextViewText(R.id.widgetDayTemps, context.getString(R.string.high_low, d.maxC, d.minC));
+            day.setTextViewText(R.id.widgetDayTemps, context.getString(R.string.high_low,
+                    Forecast.degrees(d.maxC, fahrenheit), Forecast.degrees(d.minC, fahrenheit)));
             views.addView(R.id.widgetDays, day);
         }
         return views;

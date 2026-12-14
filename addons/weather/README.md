@@ -9,6 +9,10 @@ sky-blue glow; on any other Android TV home it is an ordinary app.
 
 - **The city** is chosen once: type its name with the remote's keyboard (or voice), pick it from the matches,
   and it is kept. **Change city** at the bottom chooses another.
+- **Home-screen widget:** the launcher can show the five-day forecast beside its clock when `home_widget` is
+  set to `io.github.sumyabazar1.weather/.ForecastWidget`. Install this add-on, then allow the launcher to bind
+  it with `appwidget grantbind --package com.gathin.tvhome`; the TV must support app widgets. The widget opens
+  this app when selected and refreshes after a city is chosen.
 - **Data** comes from [Open-Meteo](https://open-meteo.com/), which needs no account or key: the weather from
   DWD's ICON model (Open-Meteo's default blend called light snow over Ulaanbaatar "overcast"; ICON matched
   what was falling), and the air quality from the Copernicus (CAMS) model, shown on the US AQI scale.

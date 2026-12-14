@@ -236,6 +236,16 @@ final class Forecast {
         }
     }
 
+    static String glyph(int code) {
+        if (code == 0 || code == 1) return "\u2600";
+        if (code == 2) return "\u26C5";
+        if (code == 45 || code == 48 || code == 3) return "\u2601";
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "\u2614";
+        if ((code >= 71 && code <= 77) || code == 85 || code == 86) return "\u2744";
+        if (code >= 95) return "\u26C8";
+        return "\u2601";
+    }
+
     /** US AQI bands: upper bound, words, pill colour. */
     private static final int[] AQI_MAX = {50, 100, 150, 200, 300, Integer.MAX_VALUE};
     private static final int[] AQI_LABEL = {R.string.aqi_good, R.string.aqi_moderate, R.string.aqi_sensitive,
